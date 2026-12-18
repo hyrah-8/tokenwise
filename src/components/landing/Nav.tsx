@@ -23,10 +23,10 @@ export function Logo() {
 }
 
 const links = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#levers", label: "Savings levers" },
-  { href: "#trust", label: "Trust" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#levers", label: "Savings levers" },
+  { href: "/#trust", label: "Trust" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Nav() {
@@ -40,9 +40,9 @@ export function Nav() {
         <ul className="hidden items-center gap-8 text-sm text-muted md:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="transition-colors hover:text-foreground">
+              <Link href={l.href} className="transition-colors hover:text-foreground">
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
