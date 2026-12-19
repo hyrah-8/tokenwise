@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only token: CI never needs to write to the repo.
+permissions:
+  contents: read
+
+# A newer push to the same branch/PR cancels the older, now-pointless run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Vitest 5 requires Node ^22.12 || ^24; Next 16 requires >=20.9.
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # layout.tsx uses Next's global LayoutProps type, which Next generates into
+      # .next/types. A fresh checkout has no .next folder, so generate it first.
+      - name: Generate Next.js route types
+        run: npx next typegen
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test

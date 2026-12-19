@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TIER_LABEL, getModel, providerName } from "@/lib/catalog";
 import {
   MAX_WORKLOADS,
   addWorkload,
@@ -17,17 +16,14 @@ import {
   saveState,
 } from "@/lib/workload/storage";
 import {
-  TASK_LABEL,
-  QUALITY_LABEL,
   type FieldName,
   type Workload,
   type WorkloadDraft,
 } from "@/lib/workload/types";
 import { validateAll } from "@/lib/workload/validate";
+import { CostReport } from "./CostReport";
 import { IntakePanel } from "./IntakePanel";
 import { WorkloadCard } from "./WorkloadCard";
-
-const fmt = (n: number) => n.toLocaleString("en-US");
 
 export function Analyzer() {
   // null until the browser has loaded saved state, so server and client markup match.
@@ -85,7 +81,7 @@ export function Analyzer() {
       );
       return;
     }
-    // Hand-off point for the deterministic cost engine (built next).
+    // Validated workloads go to the deterministic cost engine (rendered by CostReport).
     setReady(result.workloads);
     requestAnimationFrame(() =>
       summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
@@ -238,45 +234,10 @@ export function Analyzer() {
           </div>
 
           <div ref={summaryRef} aria-live="polite">
-            {ready ? <ReadySummary workloads={ready} /> : null}
+            {ready ? <CostReport workloads={ready} /> : null}
           </div>
         </div>
       </div>
     </div>
-  );
-}
-
-function ReadySummary({ workloads }: { workloads: Workload[] }) {
-  return (
-    <section className="rounded-2xl border border-accent/30 bg-accent/5 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">
-        Inputs validated: {workloads.length} workload
-        {workloads.length === 1 ? "" : "s"} ready for analysis
-      </h2>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        These are the exact values the cost engine will use. The engine that
-        turns them into savings is the next piece of the build, so no costs are
-        shown yet and nothing here is an estimate.
-      </p>
-      <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
-        {workloads.map((w, i) => {
-          const model = getModel(w.modelKey);
-          return (
-            <li key={w.id} className="px-4 py-3 text-sm">
-              <p className="font-medium">
-                {i + 1}. {providerName(w.provider)} ·{" "}
-                {model ? `${TIER_LABEL[model.tier]}: ${model.displayName}` : w.modelKey}
-              </p>
-              <p className="mt-1 leading-6 text-muted">
-                {fmt(w.monthlyRequests)} requests/month · {fmt(w.inputTokens)} in /{" "}
-                {fmt(w.outputTokens)} out tokens · {TASK_LABEL[w.taskType]} ·{" "}
-                {QUALITY_LABEL[w.quality]} · {w.repeatedPrefixPct}% repeated prefix ·{" "}
-                {w.batchEligiblePct}% batch-eligible
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
