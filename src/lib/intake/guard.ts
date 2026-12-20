@@ -1,4 +1,4 @@
-import { getModel } from "@/lib/catalog";
+import { getModel } from "@/lib/catalog/index";
 
 /**
  * Abuse protection for the one place an LLM is called.

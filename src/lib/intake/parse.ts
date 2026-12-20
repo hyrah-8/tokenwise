@@ -1,4 +1,4 @@
-import { modelForTier, isPriced, type Tier } from "@/lib/catalog";
+import { modelForTier, isPriced, type Tier } from "@/lib/catalog/index";
 import { defaultModelKey, newId } from "@/lib/workload/ops";
 import type {
   FieldName,

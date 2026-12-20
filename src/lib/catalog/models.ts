@@ -39,7 +39,8 @@ export const MODELS: readonly CatalogModel[] = [
       inputPerM: 8,
       outputPerM: 40,
       cacheReadPerM: 0.4,
-      cacheWritePerM: null,
+      // 1.25x input: the caching guide's default 30-minute write rate.
+      cacheWritePerM: 10,
       batchInputPerM: 4,
       batchOutputPerM: 20,
       batchCacheReadPerM: 0.2,
@@ -48,6 +49,7 @@ export const MODELS: readonly CatalogModel[] = [
     checkedOn: CHECKED,
     notes: [
       "Standard short-context rates (up to 272K input tokens). Long-context rates are higher and not modelled.",
+      "Cache write $10 is 1.25x input, the caching guide's default 30-minute write rate (checked 2026-12-19).",
     ],
   },
   {
@@ -60,14 +62,24 @@ export const MODELS: readonly CatalogModel[] = [
       inputPerM: 1,
       outputPerM: 5,
       cacheReadPerM: 0.1,
-      cacheWritePerM: null,
+      cacheWritePerM: 1.25,
       batchInputPerM: 0.5,
       batchOutputPerM: 2.5,
       batchCacheReadPerM: 0.025,
     },
     sourceUrl: OPENAI_URL,
     checkedOn: CHECKED,
-    notes: ["Standard short-context rates."],
+    unverified: {
+      cacheReadPerM:
+        "OpenAI's pricing page lists $0.10 but its prompt-caching guide gives 0.05x ($0.05) for GPT-6.1 Terra. The two official pages disagree.",
+      batchCacheReadPerM:
+        "It depends on the disputed cache-read price ($0.025 is half of $0.05, not of $0.10).",
+    },
+    notes: [
+      "Standard short-context rates.",
+      "UNVERIFIED: cache-read price conflicts between OpenAI's pricing page ($0.10) and caching guide (0.05x = $0.05). Not used until confirmed.",
+      "Cache write $1.25 is 1.25x input, the caching guide's default 30-minute write rate.",
+    ],
   },
   {
     key: "openai-small",
@@ -79,7 +91,7 @@ export const MODELS: readonly CatalogModel[] = [
       inputPerM: 0.1,
       outputPerM: 0.5,
       cacheReadPerM: 0.01,
-      cacheWritePerM: null,
+      cacheWritePerM: 0.125,
       batchInputPerM: 0.05,
       batchOutputPerM: 0.25,
       batchCacheReadPerM: 0.005,
@@ -111,7 +123,7 @@ export const MODELS: readonly CatalogModel[] = [
     checkedOn: CHECKED,
     notes: [
       "Cache write shown is the 5-minute rate ($10); the 1-hour rate is $16.",
-      "REVIEW: the page lists cache hits at $0.20/MTok, only 2.5% of the $8 input price, unlike the other models. Re-check against the live page before relying on it.",
+      "Cache read $0.20/MTok re-checked 2026-12-19: the pricing page lists Fable 5.2 at 0.025x of input ($8 x 0.025), unlike the 0.1x of most models.",
       "Opus 5.5 ($4 in / $20 out) is also current but sits between flagship and mid, so it is not in the three-tier catalogue.",
     ],
   },

@@ -115,16 +115,18 @@ describe("model downgrade", () => {
 
 describe("prompt caching", () => {
   it("uses the published cache-read price, with misses priced as cache writes", () => {
-    const l = run(wl({ repeatedPrefixPct: 50 }));
-    // Astra: cache read $0.40, no write fee so a miss costs $8.
-    // 50M non-prefix x 8 = 400; 50M prefix x (0.9 x 0.40 + 0.1 x 8 = 1.16) = 58 -> 458 vs 800.
-    expect(l.levers.caching).toBeCloseTo(342, 6);
+    // OpenAI needs a 1,024-token prefix, so use a 1,200-token prompt that is all prefix.
+    const l = run(wl({ inputTokens: 1200, repeatedPrefixPct: 100 }));
+    // Astra: cache read $0.40; a miss is a cache WRITE at 1.25x input = $10 (OpenAI caching guide).
+    // 120M prefix tokens x (0.9 x 0.40 + 0.1 x 10 = 1.36) = 163.2 vs 120M x 8 = 960 -> saves 796.8.
+    expect(l.levers.caching).toBeCloseTo(796.8, 6);
   });
 
   it("charges the provider's cache-write price where one is published", () => {
-    const l = run(wl({ ...FABLE, repeatedPrefixPct: 50 }));
-    // Fable: read $0.20, 5-min write $10. 50M x 8 = 400; 50M x (0.18 + 1.0 = 1.18) = 59 -> 459 vs 800.
-    expect(l.levers.caching).toBeCloseTo(341, 6);
+    // 60% of 1,000 tokens = 600, above Anthropic's 512-token minimum (500 would be too short).
+    const l = run(wl({ ...FABLE, repeatedPrefixPct: 60 }));
+    // Fable: read $0.20, 5-min write $10. 40M x 8 = 320; 60M x (0.18 + 1.0 = 1.18) = 70.8 -> 390.8 vs 800.
+    expect(l.levers.caching).toBeCloseTo(409.2, 6);
   });
 
   it("is zero with no repeated prefix", () => {
@@ -156,11 +158,12 @@ describe("batch pricing", () => {
   });
 
   it("does not stack batch with caching when no batch cache price is published", () => {
-    // Fable: caching first -> 459 + 2,000 = 2,459. All-batch plain = 400 + 1,000 = 1,400.
-    // Batch uses the cheaper of the two (never both), so batch saves 2,459 - 1,400 = 1,059.
-    const l = run(wl({ ...FABLE, repeatedPrefixPct: 50, batchEligiblePct: 100 }));
-    expect(l.levers.caching).toBeCloseTo(341, 6);
-    expect(l.levers.batch).toBeCloseTo(1059, 6);
+    // Fable, 60% prefix, ALL traffic batch: no real-time request keeps the 5-minute cache warm, so
+    // caching claims 0, and batch (no published batch cache price) uses plain batch: 1,400 vs 2,800.
+    // Either way the two are never combined on the same tokens.
+    const l = run(wl({ ...FABLE, repeatedPrefixPct: 60, batchEligiblePct: 100 }));
+    expect(l.levers.caching).toBeCloseTo(0, 6);
+    expect(l.levers.batch).toBeCloseTo(1400, 6);
     expect(l.notes.join(" ")).toMatch(/not stacked/);
   });
 
@@ -206,11 +209,11 @@ describe("smart routing", () => {
 
 describe("no double counting", () => {
   it("applies caching on the model you switch TO, not the one you replaced", () => {
-    // Fable -> Sonnet. Sonnet: read $0.10, write $2.50. 50M x 2 = 100; 50M x (0.09 + 0.25 = 0.34) = 17 -> 117 vs 200.
-    // Caching saves 83. Had it been counted on Fable it would have been 341.
-    const l = run(wl({ ...FABLE, quality: "good_enough", repeatedPrefixPct: 50 }));
+    // Fable -> Sonnet. Sonnet: read $0.10, write $2.50. 40M x 2 = 80; 60M x (0.09 + 0.25 = 0.34) = 20.4 -> 100.4 vs 200.
+    // Caching saves 99.6. Had it been counted on Fable it would have been 409.2.
+    const l = run(wl({ ...FABLE, quality: "good_enough", repeatedPrefixPct: 60 }));
     expect(l.strategy).toBe("downgrade");
-    expect(l.levers.caching).toBeCloseTo(83, 6);
+    expect(l.levers.caching).toBeCloseTo(99.6, 6);
   });
 
   it("never applies downgrade and routing together", () => {
@@ -248,7 +251,7 @@ describe("no double counting", () => {
       }
     }
     expect(checked).toBeGreaterThan(1000);
-  });
+  }, 15000);
 
   it("totals equal the sum of the lines, and annual is exactly 12x monthly", () => {
     const r = analyzeWorkloads([

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROVIDER_IDS, getModel, isPriced } from "@/lib/catalog";
+import { PROVIDER_IDS, getModel, isPriced } from "@/lib/catalog/index";
 import {
   QUALITY_LEVELS,
   TASK_TYPES,

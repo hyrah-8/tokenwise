@@ -3,7 +3,7 @@ import {
   modelsForProvider,
   isPriced,
   type ProviderId,
-} from "@/lib/catalog";
+} from "@/lib/catalog/index";
 import type { FieldName, WorkloadDraft } from "./types";
 
 export const MAX_WORKLOADS = 10;

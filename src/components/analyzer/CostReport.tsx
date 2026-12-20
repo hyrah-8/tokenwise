@@ -3,6 +3,8 @@ import {
   LEVER_LABEL,
   LEVER_ORDER,
   analyzeWorkloads,
+  formatMoney,
+  formatPct,
   type LeverId,
   type LineReport,
   type Report,
@@ -13,12 +15,7 @@ import {
   type Workload,
 } from "@/lib/workload/types";
 
-const money = (n: number) =>
-  n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: n >= 100 ? 0 : 2,
-  });
+const money = formatMoney;
 
 const LEVER_BAR: Record<LeverId, string> = {
   downgrade: "bg-accent",
@@ -29,10 +26,13 @@ const LEVER_BAR: Record<LeverId, string> = {
 };
 
 const BAND_MESSAGE = {
-  high: "Your potential savings are large. These numbers are estimates, so test any change on your own prompts before switching.",
-  medium: "There are real savings here, but they are moderate. Test any change on your own prompts first.",
-  low: "You are already running efficiently. The savings available are small, and we would rather tell you that than invent more.",
+  high: "The changes you could make yourself would save a lot. These numbers are estimates, so test any change on your own prompts before switching.",
+  medium: "There are real savings here from changes you control, but they are moderate. Test any change on your own prompts first.",
+  low: "You are already running efficiently. The savings available from changes you control are small, and we would rather tell you that than invent more.",
 } as const;
+
+const EFFICIENT_MESSAGE =
+  "You are already running efficiently: the changes you control would save only a small share of your spend. What is left below is mostly Meterline's committed-capacity discount, which is a pricing offer, not an efficiency gain.";
 
 export function CostReport({ workloads }: { workloads: Workload[] }) {
   const report = analyzeWorkloads(workloads);
@@ -44,7 +44,9 @@ export function CostReport({ workloads }: { workloads: Workload[] }) {
         <h2 id="report-title" className="text-xl font-semibold tracking-tight">
           Your savings report
         </h2>
-        <p className="mt-1 text-sm leading-6 text-muted">{BAND_MESSAGE[totals.band]}</p>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          {totals.efficient ? EFFICIENT_MESSAGE : BAND_MESSAGE[totals.band]}
+        </p>
 
         <dl className="mt-6 grid gap-3 sm:grid-cols-4">
           <Stat label="Spend today" value={money(totals.currentMonthly)} sub="per month" />
@@ -52,11 +54,18 @@ export function CostReport({ workloads }: { workloads: Workload[] }) {
           <Stat
             label="You could save"
             value={money(totals.monthlySavings)}
-            sub={`per month (${totals.savingsPct.toFixed(0)}%)`}
+            sub={`per month (${formatPct(totals.savingsPct)})`}
             highlight
           />
           <Stat label="Annual savings" value={money(totals.annualSavings)} sub="per year" highlight />
         </dl>
+        <p className="mt-4 text-sm leading-6 text-muted">
+          Of the {money(totals.monthlySavings)} per month,{" "}
+          <span className="font-medium text-foreground">{money(totals.optimizationSavings)}</span>{" "}
+          ({formatPct(totals.optimizationSavingsPct)} of spend) comes from changes you make, and{" "}
+          <span className="font-medium text-foreground">{money(totals.meterlineSavings)}</span> from
+          Meterline&apos;s committed-capacity discount.
+        </p>
       </div>
 
       <LeverBreakdown report={report} />
@@ -109,14 +118,15 @@ function Stat({
 }
 
 function LeverBreakdown({ report }: { report: Report }) {
-  const { byLever, monthlySavings } = report.totals;
+  const { byLever, monthlySavings, optimizationSavings } = report.totals;
   const max = Math.max(...LEVER_ORDER.map((l) => byLever[l]), 0);
   return (
     <div className="rounded-2xl border border-line bg-surface/80 p-5 sm:p-6">
       <h3 className="text-lg font-semibold">Savings by method</h3>
       <p className="mt-1 text-sm text-muted">
-        Applied in this order, each on the spend left by the one before. They add up to{" "}
-        {money(monthlySavings)} per month with nothing counted twice.
+        Applied in this order, each on the spend left by the one before. The first four are changes
+        you make ({money(optimizationSavings)}); the last is Meterline&apos;s discount. Together they add
+        up to {money(monthlySavings)} per month with nothing counted twice.
       </p>
       <ol className="mt-5 space-y-4">
         {LEVER_ORDER.map((id) => (
@@ -169,10 +179,33 @@ function LineCard({
           </p>
         </div>
         <div className="text-right font-mono text-sm tabular-nums">
+          <p className="text-xs text-muted">Current / month</p>
           <p className="text-muted line-through">{money(line.currentMonthly)}</p>
+          <p className="mt-1 text-xs text-muted">Optimised / month</p>
           <p className="text-lg font-semibold text-accent">{money(line.optimizedMonthly)}</p>
         </div>
       </header>
+
+      <p className="mt-4 text-sm leading-6">{line.explanation}</p>
+
+      <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
+        <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+          <dt className="text-xs text-muted">Total saving / month</dt>
+          <dd className="font-mono font-semibold tabular-nums text-accent">
+            {money(line.monthlySavings)} ({formatPct(line.savingsPct)})
+          </dd>
+        </div>
+        <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+          <dt className="text-xs text-muted">From changes you make</dt>
+          <dd className="font-mono tabular-nums">
+            {money(line.optimizationSavings)} ({formatPct(line.optimizationSavingsPct)})
+          </dd>
+        </div>
+        <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+          <dt className="text-xs text-muted">Meterline discount</dt>
+          <dd className="font-mono tabular-nums">{money(line.meterlineSavings)}</dd>
+        </div>
+      </dl>
 
       <div className="mt-4 rounded-xl border border-line bg-surface-2/60 px-4 py-3 text-sm leading-6">
         <p className="font-medium">

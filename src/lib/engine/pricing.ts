@@ -24,8 +24,10 @@ export interface SegmentOptions {
   prefixFrac: number;
   /** 0-1 share of requests that can use the batch API. */
   batchFrac: number;
-  /** 0-1 share of the cacheable prefix served from cache. */
+  /** 0-1 share of the cacheable prefix served from cache on standard traffic. */
   hitRate: number;
+  /** Same, for traffic sent through the batch API. */
+  batchHitRate: number;
   cache: boolean;
   batch: boolean;
 }
@@ -58,7 +60,7 @@ function batchInput(p: ModelPricing, tokens: number, o: SegmentOptions): number 
   const rest = tokens - prefix;
   const cached =
     (rest * batchIn +
-      prefix * (o.hitRate * p.batchCacheReadPerM + (1 - o.hitRate) * batchIn)) /
+      prefix * (o.batchHitRate * p.batchCacheReadPerM + (1 - o.batchHitRate) * batchIn)) /
     PER_MILLION;
   return Math.min(plain, cached);
 }

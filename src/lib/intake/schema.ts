@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROVIDER_IDS, TIERS } from "@/lib/catalog";
+import { PROVIDER_IDS, TIERS } from "@/lib/catalog/index";
 import { QUALITY_LEVELS, TASK_TYPES } from "@/lib/workload/types";
 import { LIMITS } from "@/lib/workload/validate";
 

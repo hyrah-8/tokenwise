@@ -39,6 +39,12 @@ export interface CatalogModel {
   apiModelId: string | null;
   /** null = pricing unavailable/unverified, so the model cannot be costed. */
   pricing: ModelPricing | null;
+  /**
+   * Optional price fields we hold a number for but could NOT verify (for
+   * example two official pages disagree). The engine treats each listed field
+   * as unavailable, claims no saving from it, and shows the reason.
+   */
+  unverified?: Partial<Record<keyof ModelPricing, string>>;
   sourceUrl: string;
   /** ISO date the source was last checked. */
   checkedOn: string;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROVIDER_IDS, getModel } from "@/lib/catalog";
+import { PROVIDER_IDS, getModel } from "@/lib/catalog/index";
 import { defaultModelKey } from "./ops";
 import {
   FIELD_NAMES,

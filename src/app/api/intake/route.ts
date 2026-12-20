@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getModel } from "@/lib/catalog";
+import { getModel } from "@/lib/catalog/index";
 import {
   INTAKE_MODEL_KEY,
   MAX_OUTPUT_TOKENS,

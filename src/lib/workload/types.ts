@@ -1,4 +1,4 @@
-import type { ProviderId } from "@/lib/catalog";
+import type { ProviderId } from "@/lib/catalog/index";
 
 export const TASK_TYPES = [
   "chat",

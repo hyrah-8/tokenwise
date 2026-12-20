@@ -3,6 +3,7 @@ import type { CatalogModel, ProviderId, Tier } from "./types";
 
 export { MODELS, PROVIDERS };
 export * from "./types";
+export { CACHE_RULES, cacheRulesFor, type CacheRules } from "./cache-rules";
 
 const TIER_ORDER: Record<Tier, number> = { flagship: 0, mid: 1, small: 2 };
 

@@ -7,7 +7,7 @@ import {
   getModel,
   isPriced,
   modelsForProvider,
-} from "@/lib/catalog";
+} from "@/lib/catalog/index";
 import {
   QUALITY_LABEL,
   QUALITY_LEVELS,
