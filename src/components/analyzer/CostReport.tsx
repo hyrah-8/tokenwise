@@ -14,6 +14,7 @@ import {
   TASK_LABEL,
   type Workload,
 } from "@/lib/workload/types";
+import { ShareReportButton } from "./ShareReportButton";
 
 const money = formatMoney;
 
@@ -34,8 +35,16 @@ const BAND_MESSAGE = {
 const EFFICIENT_MESSAGE =
   "You are already running efficiently: the changes you control would save only a small share of your spend. What is left below is mostly Meterline's committed-capacity discount, which is a pricing offer, not an efficiency gain.";
 
-export function CostReport({ workloads }: { workloads: Workload[] }) {
-  const report = analyzeWorkloads(workloads);
+type CostReportProps = {
+  workloads: Workload[];
+  /** A previously saved snapshot. When given, it is shown exactly as saved and nothing is recalculated. */
+  report?: Report;
+  /** Show the "Save & Copy Share Link" button. Public report pages turn this off. */
+  showShare?: boolean;
+};
+
+export function CostReport({ workloads, report: saved, showShare = true }: CostReportProps) {
+  const report = saved ?? analyzeWorkloads(workloads);
   const { totals } = report;
 
   return (
@@ -66,6 +75,16 @@ export function CostReport({ workloads }: { workloads: Workload[] }) {
           <span className="font-medium text-foreground">{money(totals.meterlineSavings)}</span> from
           Meterline&apos;s committed-capacity discount.
         </p>
+
+        {showShare && (
+          <div className="mt-6 border-t border-accent/20 pt-5">
+            <p className="mb-3 text-sm text-muted">
+              Save this report and get a public link you can share. Only your workloads and the
+              savings are included.
+            </p>
+            <ShareReportButton workloads={workloads} />
+          </div>
+        )}
       </div>
 
       <LeverBreakdown report={report} />
