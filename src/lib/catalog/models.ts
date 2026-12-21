@@ -61,7 +61,7 @@ export const MODELS: readonly CatalogModel[] = [
     pricing: {
       inputPerM: 1,
       outputPerM: 5,
-      cacheReadPerM: 0.1,
+      cacheReadPerM: 0.05,
       cacheWritePerM: 1.25,
       batchInputPerM: 0.5,
       batchOutputPerM: 2.5,
@@ -342,7 +342,7 @@ export const MODELS: readonly CatalogModel[] = [
     key: "deepseek-small",
     provider: "deepseek",
     tier: "small",
-    displayName: "DeepSeek V4.1 Flash",
+    displayName: "DeepSeek V4.1 Flash-1214",
     apiModelId: "deepseek-flash",
     pricing: {
       inputPerM: 0.3,

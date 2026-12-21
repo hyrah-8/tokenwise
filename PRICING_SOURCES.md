@@ -28,7 +28,7 @@ Every price used by the Tokenwise cost engine, with the official page it came fr
 | Catalogue key | Provider | Model | API model ID | Tier | Input | Output | Cache read | Cache write | Batch in | Batch out | Batch cache read | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `openai-flagship` | OpenAI | GPT-6.3 Astra | `gpt-6.3-astra` | Flagship | 8 | 40 | 0.4 | 10 | 4 | 20 | 0.2 | - |
-| `openai-mid` | OpenAI | GPT-6.1 Terra | `gpt-6.1-terra` | Mid | 1 | 5 | 0.1 | 1.25 | 0.5 | 2.5 | 0.025 | Cache-read and batch-cache-read flagged UNVERIFIED (gap 11); engine ignores them |
+| `openai-mid` | OpenAI | GPT-6.1 Terra | `gpt-6.1-terra` | Mid | 1 | 5 | 0.1 | 1.25 | 0.5 | 2.5 | 0.025 | Cache-read and batch-cache-read are unverified due to conflicting official sources; engine ignores them. |
 | `openai-small` | OpenAI | GPT-6 Luna | `gpt-6-luna` | Small | 0.1 | 0.5 | 0.01 | 0.125 | 0.05 | 0.25 | 0.005 | - |
 | `anthropic-flagship` | Anthropic | Claude Fable 5.2 | `claude-fable-5-2` | Flagship | 8 | 40 | 0.2 | 10 | 4 | 20 | n/a | - |
 | `anthropic-mid` | Anthropic | Claude Sonnet 5.5 | `claude-sonnet-5-5` | Mid | 2 | 10 | 0.1 | 2.5 | 1 | 5 | n/a | - |
@@ -41,7 +41,7 @@ Every price used by the Tokenwise cost engine, with the official page it came fr
 | `mistral-small` | Mistral | Ministral 3 3B | `ministral-3b-latest` | Small | 0.1 | 0.1 | 0.01 | n/a | n/a | n/a | n/a | - |
 | `deepseek-flagship` | DeepSeek | DeepSeek V4 Pro | `deepseek-v4-pro` | Flagship | 1.32 | 3.96 | 0.044 | n/a | n/a | n/a | n/a | Peak-hour rate used (conservative) |
 | `deepseek-mid` | DeepSeek | No mid-tier model offered | not published | Mid | n/a | n/a | n/a | n/a | n/a | n/a | n/a | Provider offers no mid-tier model; not costed |
-| `deepseek-small` | DeepSeek | DeepSeek V4.1 Flash | `deepseek-flash` | Small | 0.3 | 1.2 | 0.006 | n/a | n/a | n/a | n/a | Peak-hour rate used (conservative) |
+| `deepseek-small` | DeepSeek | DeepSeek V4.1 Flash-1214 | `deepseek-flash` | Small | 0.3 | 1.2 | 0.006 | n/a | n/a | n/a | n/a | Peak-hour rate used (conservative) |
 | `groq-flagship` | Groq | GPT-OSS 120B (Groq) | `openai/gpt-oss-120b` | Flagship | 0.33 | 0.71 | n/a | n/a | n/a | n/a | n/a | - |
 | `groq-mid` | Groq | Llama 3.3 70B Versatile (Groq) | `llama-3.3-70b-versatile` | Mid | n/a | n/a | n/a | n/a | n/a | n/a | n/a | Priced 'contact sales'; not costed |
 | `groq-small` | Groq | GPT-OSS 20B (Groq) | `openai/gpt-oss-20b` | Small | 0.17 | 0.36 | n/a | n/a | n/a | n/a | n/a | - |
@@ -95,18 +95,29 @@ Prompt-caching write/read prices are in the table above; the rules that decide w
 
 ## Known gaps, assumptions and items to re-verify before submitting
 
-1. **Anthropic Fable 5.2 cache read ($0.20): RESOLVED 2026-12-19.** Anthropic's pricing page states Fable 5.2 and Mythos 5.2 cache reads at 0.025x of input ($8 x 0.025 = $0.20), Opus 5.5 and Sonnet 5.5 at 0.05x, and all other models at 0.1x. $0.20 is consistent with that.
-2. **Anthropic batch + caching.** The page says the two discounts combine, but gives no standalone batch cache-read price, so `batchCacheReadPerM` is `null`. The cost engine must compute this from the documented multipliers, not assume it.
-3. **Mistral Large 4 API ID** is not shown on the pricing page, so `apiModelId` is `null` (unverified).
-4. **Mistral mid-tier.** Mistral Medium 3.5 is marked deprecated in the models docs (retirement 2027-04-30), so Mistral Small 4 is used as the mid tier. The tier names are our grouping, not Mistral's.
-5. **Mistral batch discount** is not published on the pricing page, so batch savings are unavailable for Mistral.
-6. **DeepSeek** lists only two models, so there is no mid tier. Prices use the higher peak-hour rate (01:00-04:00 and 06:00-10:00 UTC on weekdays) to stay conservative; off-peak is half. No batch API is published.
-7. **Groq.** Llama models are priced "contact sales" on the models page, so they are unavailable. The smallest *priced* model (GPT-OSS 20B) is used for the small tier. No cache or batch prices are shown.
-8. **Google.** Flagship is Gemini 3.5 Flash, which the page calls its most intelligent model, because the Pro-class model is still a preview. Context-cache storage fees are not modelled. Text/image/video rates are used, not audio.
-9. **Long-context tiers** (OpenAI above 272K input tokens, Anthropic Haiku above 100K) are not modelled; standard short-context rates are used.
-10. **Fetch caveat.** Some pages were read through a text-extraction tool that returned stored copies. Before submitting, open each URL in a browser and confirm the numbers and model names match.
-11. **OpenAI GPT-6.1 Terra cache read: UNVERIFIED.** The pricing page lists $0.10, but OpenAI's prompt-caching guide gives 0.05x ($0.05) for Terra. The catalogue keeps $0.10 but marks it (and the dependent batch cache-read $0.025) `unverified`; the engine ignores both and claims no caching saving for Terra until the two pages agree.
-12. **OpenAI cache writes.** The caching guide states writes cost 1.25x the uncached input rate at the default 30-minute lifetime (`cacheWritePerM` = 1.25 x input). Source: https://developers.openai.com/api/docs/guides/prompt-caching, checked 2026-12-19.
+1. **Anthropic Fable 5.2 cache read ($0.20): RESOLVED 2026-12-19.** Anthropic's pricing page states Fable 5.2 and Mythos 5.2 cache reads at 0.025x of input ($8 x 0.025 = $0.20), Opus 5.5 and Sonnet 5.5 at 0.05x, and all other models at 0.1x. The catalogue's $0.20 value is consistent with this.
+
+2. **Anthropic batch + caching.** Anthropic states that batch and caching discounts combine, but does not publish a separate batch cache-read price. Therefore, `batchCacheReadPerM` remains `null`. The cost engine must calculate combined discounts using documented provider multipliers rather than assume an unpublished standalone price.
+
+3. **Mistral Large 4 API ID.** The pricing page does not publish an exact API model ID. Therefore, `apiModelId` remains `null` rather than using an unverified value.
+
+4. **Mistral mid-tier.** Mistral Medium 3.5 is marked deprecated in the models documentation, with retirement scheduled for 2027-04-30. Mistral Small 4 is therefore used as the catalogue's mid-tier model. The tier labels are Tokenwise's own grouping, not Mistral's official tier names.
+
+5. **Mistral batch discount.** No batch discount is published on the pricing page. Batch savings are therefore unavailable for Mistral and are not estimated.
+
+6. **DeepSeek.** The provider lists only two models in the catalogue's selected pricing source, so no mid-tier model is invented. Prices use the higher peak-hour rate (01:00–04:00 and 06:00–10:00 UTC on weekdays) as the conservative estimate. Off-peak rates are half the peak rates. No batch API pricing is published. The small-tier display name is DeepSeek V4.1 Flash-1214; its API model ID remains `deepseek-flash`.
+
+7. **Groq.** Llama models are listed as "contact sales" on the models page and therefore have no public price available for this estimate. GPT-OSS 20B is used as the small-tier model because it is the smallest selected priced model. No cache-read, cache-write or batch prices are published in the selected source, so these values remain unavailable.
+
+8. **Google.** Gemini 3.5 Flash is used as the flagship because the pricing page describes it as the provider's most intelligent model, while the Pro-class model is still a preview. Context-cache storage fees are not modelled. The catalogue uses text, image and video input rates, not audio rates.
+
+9. **Long-context tiers.** OpenAI requests above 272K input tokens and Anthropic Haiku requests above 100K tokens are not modelled using their higher long-context rates. The catalogue uses standard short-context rates, so estimates for longer prompts may be understated.
+
+10. **Fetch caveat.** Some provider pages were read through a text-extraction tool that may have returned stored copies. Before submission, open each official URL in a browser and confirm that the model names, API IDs, prices and availability still match. Do not describe a value as newly verified unless it was actually checked.
+
+11. **OpenAI GPT-6.1 Terra cache read: UNVERIFIED.** The OpenAI pricing page lists $0.10, while the prompt-caching guide gives 0.05x of input ($0.05). The catalogue retains $0.10 but marks the cache-read value and dependent batch cache-read value as `unverified`. The engine must ignore these unverified values and must not claim a Terra caching saving until the official sources are reconciled.
+
+12. **OpenAI cache writes.** The prompt-caching guide states that writes cost 1.25x the uncached input rate at the default 30-minute cache lifetime. Accordingly, `cacheWritePerM` uses 1.25 times the input price. Source: https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-19.
 
 ## Prompt-cache rules (`src/lib/catalog/cache-rules.ts`)
 
