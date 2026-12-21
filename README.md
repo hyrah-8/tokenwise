@@ -2,9 +2,9 @@
 
 Tokenwise is a free web app that shows developers and small engineering teams what they spend on LLM APIs today and how much a cheaper model, prompt caching, batch pricing or routing could save. A visitor describes their workloads (in plain English or with a form), gets an instant, deterministic cost report, and can share it as a public link or have it emailed to them. It was built for the Meterline "LLM Cost Optimizer" web development internship assignment (Round 1).
 
-- **Live application:** TODO: add the verified deployed URL. No deployment URL exists in the repository and none is claimed here.
+- **Live application:** https://tokenwise-blond.vercel.app/
 - **Repository:** https://github.com/hyrah-8/tokenwise
-- **Demo video:** TODO: add a public video URL (see [Demo video](#demo-video)).
+- **Demo video:** https://youtu.be/gbHkSpdFRKE
 
 ## Contents
 
@@ -97,26 +97,20 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the data flow, API responsibilities, 
 
 ## 5. Screenshots
 
-**No screenshots are included in the repository.** I have not created any; they must be taken from the running app. Save three or more files in `docs/screenshots/` (the folder does not exist yet) with these names, then replace this section with the images.
+These screenshots were captured from the deployed Tokenwise application.
 
-| Screen to capture | Filename | Suggested state |
-| --- | --- | --- |
-| Landing page (top of `/`) | `docs/screenshots/landing.png` | Hero and sample report visible, desktop width |
-| Analyzer with AI intake filled in | `docs/screenshots/analyzer.png` | Text entered, extracted fields showing "Inferred" badges |
-| Cost report | `docs/screenshots/report.png` | Headline numbers, lever bars and per-line breakdown |
-| Public shared report `/r/[id]` | `docs/screenshots/shared-report.png` | Saved report opened in a private window |
-| Link preview (optional) | `docs/screenshots/og-image.png` | The generated 1200x630 image from `/r/[id]/opengraph-image` |
-| Mobile view (optional) | `docs/screenshots/mobile.png` | Report at about 390 px width |
+### Landing page
+![Tokenwise landing page](docs/screenshots/landing.png)
 
-When the files exist, embed them like this:
+### Workload analyzer
+![Tokenwise workload analyzer](docs/screenshots/analyzer.png)
 
-```md
-![Landing page](docs/screenshots/landing.png)
-```
+### Cost report
+![Tokenwise cost report](docs/screenshots/report.png)
 
-## Demo video
+## 6. Demo video
 
-TODO: record a short walkthrough (landing page, describing a workload, reviewing extracted fields, report, saving and opening the public link, email form). Upload it somewhere public and put the real URL here. No URL has been invented.
+[Watch the Tokenwise demo](https://youtu.be/gbHkSpdFRKE)
 
 ## 7. Quick start
 
@@ -125,7 +119,7 @@ Requirements: Node.js 22 (the version CI uses; Vitest 5 needs Node 22.12 or newe
 ```bash
 git clone https://github.com/hyrah-8/tokenwise.git
 cd tokenwise
-npm install
+npm ci
 cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
 # edit .env.local (see the next section)
 npm run dev                        # http://localhost:3000
@@ -169,7 +163,9 @@ Only the two `NEXT_PUBLIC_` variables reach the browser; they are not secrets.
 
 ## 9. Deployment
 
-Tokenwise is a standard Next.js 16 application and was designed for a serverless host such as Vercel. **No deployment has been verified by me and no live URL is claimed.**
+Tokenwise is deployed on Vercel.
+
+**Live application:** https://tokenwise-blond.vercel.app/
 
 1. Push the repository to GitHub.
 2. Create a Neon project and the two tables (including `leads.email_attempted_at`); copy its connection string into `DATABASE_URL` on the host.
@@ -229,7 +225,7 @@ The assignment asks for Lighthouse mobile scores (Performance 85+, Accessibility
 
 - Rate limits and the daily LLM budget are per process and not shared between serverless instances.
 - No migration or schema file was present in the project snapshot I inspected; the schema is documented from the code (confirm whether a migration file has since been committed).
-- No deployment, screenshots, demo video, Lighthouse results or licence are in the repository.
+- Lighthouse results have not yet been measured, and no licence has been added.
 - Together AI is not in the catalogue; DeepSeek has no mid tier; Groq's Llama model has no public price; some cache rules are unavailable (see [PRICING_SOURCES.md](PRICING_SOURCES.md)).
 - Quality tiers are a judgement call; [MODEL_TIERS.md](MODEL_TIERS.md) states that the mapping is a product judgement and cites no benchmark, while the assignment asks for a benchmark, leaderboard or provider-documentation link for each placement.
 - The "tell me when prices drop" signup and all bonus features are not built.
