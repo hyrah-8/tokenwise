@@ -180,7 +180,7 @@ const faqs = [
   },
   {
     q: "How accurate is this?",
-    a: "Costs are calculated from published list prices, so they are as accurate as the numbers you enter. Savings are estimates: quality tiers are grounded in public benchmarks, but you should test a cheaper model on your own prompts before switching.",
+    a: "Costs are calculated from published list prices, so they are as accurate as the numbers you enter. Savings are estimates based on the assumptions shown in the report. Quality tiers are product judgements, so you should test a cheaper model on your own prompts before switching.",
   },
   {
     q: "Do I need to sign up?",
@@ -192,7 +192,7 @@ const faqs = [
   },
   {
     q: "What does Meterline do with my report?",
-    a: "Meterline sells discounted committed-use API capacity and a routing gateway. If your savings are large, we offer a call. If they are small, we tell you honestly and offer a price-drop alert instead.",
+    a: "Meterline sells discounted committed-use API capacity and a routing gateway. If your savings are large, we offer a call. If they are small, we tell you honestly. Price-drop alerts are not currently available.",
   },
 ];
 
