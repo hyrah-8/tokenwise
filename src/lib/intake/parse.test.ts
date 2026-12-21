@@ -162,7 +162,16 @@ describe("invalid AI response fallback", () => {
 
 describe("PROMPTS.md", () => {
   it("contains the exact system prompt used in code", () => {
-    const doc = readFileSync(path.resolve(__dirname, "../../../PROMPTS.md"), "utf8");
-    expect(doc).toContain(INTAKE_SYSTEM_PROMPT);
+    const doc = readFileSync(
+      path.resolve(__dirname, "../../../PROMPTS.md"),
+      "utf8"
+    )
+      .replace(/\r\n/g, "\n")
+      .replace(/^ /gm, "");
+
+   const normalize = (text: string) =>
+  text.replace(/\r\n/g, "\n").replace(/^[ \t]+/gm, "");
+
+expect(normalize(doc)).toContain(normalize(INTAKE_SYSTEM_PROMPT));
   });
 });

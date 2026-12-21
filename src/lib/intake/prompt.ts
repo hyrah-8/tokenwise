@@ -21,7 +21,7 @@ Rules:
    - quality: "frontier" | "good_enough" | "cheapest" (null if the text does not say how good the output must be)
    - monthlyRequests, inputTokens, outputTokens: non-negative whole numbers
    - repeatedPrefixPct, batchEligiblePct: numbers from 0 to 100. A nightly or offline job is likely batch-eligible, so mark that "inferred". If nothing suggests either, use null and "unknown".
-8. Also give each workload a short "label" (max 60 characters) describing it.
+8. Also give each workload a short "label" (max 80 characters) describing it.
 
 JSON shape:
 {"workloads":[{"label":string,"provider":{"value":string|null,"source":string},"tier":{"value":string|null,"source":string},"monthlyRequests":{"value":number|null,"source":string},"inputTokens":{"value":number|null,"source":string},"outputTokens":{"value":number|null,"source":string},"taskType":{"value":string|null,"source":string},"quality":{"value":string|null,"source":string},"repeatedPrefixPct":{"value":number|null,"source":string},"batchEligiblePct":{"value":number|null,"source":string}}]}`;

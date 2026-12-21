@@ -1,3 +1,4 @@
+
 import { TIER_LABEL, getModel, providerName } from "@/lib/catalog";
 import {
   LEVER_LABEL,
@@ -14,6 +15,7 @@ import {
   TASK_LABEL,
   type Workload,
 } from "@/lib/workload/types";
+import { MeterlineCta } from "./MeterlineCta";
 import { ShareReportButton } from "./ShareReportButton";
 
 const money = formatMoney;
@@ -75,7 +77,7 @@ export function CostReport({ workloads, report: saved, showShare = true }: CostR
           <span className="font-medium text-foreground">{money(totals.meterlineSavings)}</span> from
           Meterline&apos;s committed-capacity discount.
         </p>
-
+        {totals.band === "high" && <MeterlineCta />}
         {showShare && (
           <div className="mt-6 border-t border-accent/20 pt-5">
             <p className="mb-3 text-sm text-muted">

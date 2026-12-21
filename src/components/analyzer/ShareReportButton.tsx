@@ -2,10 +2,13 @@
 
 import { useRef, useState } from "react";
 import type { Workload } from "@/lib/workload/types";
+import { LeadCaptureForm } from "./LeadCaptureForm";
 
 type Saved = {
   /** The workloads this link was saved for, so a changed form never shows a stale link. */
   signature: string;
+  /** The saved report's id. The lead form uses it so no second report is saved. */
+  id: string;
   url: string;
   copied: boolean;
 };
@@ -15,7 +18,8 @@ type ApiResponse = { ok: true; id: string; url: string } | { ok: false; message?
 /**
  * Saves the validated workloads through POST /api/reports, then copies the
  * returned public link. The server recalculates everything; only raw inputs
- * are sent. No secrets or server-only modules are used here.
+ * are sent. Once saved, the email form appears below the link and reuses the
+ * same report id. No secrets or server-only modules are used here.
  */
 export function ShareReportButton({ workloads }: { workloads: Workload[] }) {
   const signature = JSON.stringify(workloads);
@@ -76,7 +80,7 @@ export function ShareReportButton({ workloads }: { workloads: Workload[] }) {
       }
       const url = new URL(data.url, window.location.origin).toString();
       const copied = await copy(url);
-      setSaved({ signature, url, copied });
+      setSaved({ signature, id: data.id, url, copied });
     } catch {
       setError("We couldn't reach the server. Check your connection and try again.");
     } finally {
@@ -127,6 +131,8 @@ export function ShareReportButton({ workloads }: { workloads: Workload[] }) {
           </div>
         )}
       </div>
+
+      {current && <LeadCaptureForm key={current.id} reportId={current.id} />}
     </div>
   );
 }
